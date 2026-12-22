@@ -1,0 +1,53 @@
+{
+  "version": 4,
+  "cmakeMinimumRequired": { "major": 3, "minor": 23, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "generator": "Ninja Multi-Config",
+      "cacheVariables": {
+        "ONONDRIM_BUILD_TEST": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release",
+        "CMAKE_DEFAULT_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "sanitize",
+      "hidden": true,
+      "cacheVariables": { "ONONDRIM_ENABLE_SANITIZERS": "ON" }
+    },
+    {
+      "name": "coverage",
+      "hidden": true,
+      "cacheVariables": { "ONONDRIM_ENABLE_COVERAGE": "ON", "CMAKE_DEFAULT_BUILD_TYPE": "Debug" }
+    },
+
+    { "name": "gcc"           , "inherits": ["base"], "cacheVariables": { "CMAKE_CXX_COMPILER": "g++" }     },
+    { "name": "clang"         , "inherits": ["base"], "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++" } },
+    { "name": "gcc-sanitize"  , "inherits": ["gcc"  , "sanitize"] },
+    {
+      "name": "clang-sanitize",
+      "inherits": ["clang", "sanitize"],
+      "cacheVariables": { "CMAKE_CXX_FLAGS_DEBUG": "-g -O1" }
+    },
+    { "name": "gcc-coverage"  , "inherits": ["gcc"  , "coverage"] }
+  ],
+  "buildPresets": [
+    { "name": "gcc"           , "configurePreset": "gcc"            },
+    { "name": "clang"         , "configurePreset": "clang"          },
+    { "name": "gcc-sanitize"  , "configurePreset": "gcc-sanitize"   },
+    { "name": "clang-sanitize", "configurePreset": "clang-sanitize" },
+    { "name": "gcc-coverage"  , "configurePreset": "gcc-coverage"   }
+  ],
+  "testPresets": [
+    { "name": "base-test", "hidden": true, "output": { "outputOnFailure": true }, "configuration": "Release" },
+    { "name": "gcc"           , "inherits": "base-test", "configurePreset": "gcc"            },
+    { "name": "clang"         , "inherits": "base-test", "configurePreset": "clang"          },
+    { "name": "gcc-sanitize"  , "inherits": "base-test", "configurePreset": "gcc-sanitize"   },
+    { "name": "clang-sanitize", "inherits": "base-test", "configurePreset": "clang-sanitize" },
+    { "name": "gcc-coverage"  , "inherits": "base-test", "configurePreset": "gcc-coverage"   }
+  ]
+}

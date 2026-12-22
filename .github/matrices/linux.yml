@@ -1,0 +1,8 @@
+## Read by copacabana's matrix.yml: one job per row and configuration (Debug and Release by default).
+## The images come from ghcr.io/jfalcou/compilers; minimal-v1 holds GCC 15 and 16 and Clang 22.
+runs-on: ubuntu-latest
+image: minimal-v1
+rows:
+  - { name: "gcc"   , preset: "gcc"   }
+  - { name: "gcc16" , preset: "gcc"   , args: "-DCMAKE_CXX_COMPILER=g++-16" }
+  - { name: "clang" , preset: "clang" }

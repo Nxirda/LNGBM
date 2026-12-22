@@ -13,4 +13,4 @@
 #endif
 
 // Macro to replace std::forward. Better compile-time + less error-prone
-#define ONODRIM_FWD(...) static_cast<decltype(__VA_ARGS__)&&>(__VA_ARGS__)
+#define ONODRIM_FWD(...) static_cast<decltype(__VA_ARGS__) &&>(__VA_ARGS__)

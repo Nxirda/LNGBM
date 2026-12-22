@@ -18,18 +18,28 @@ else()
 endif()
 
 ##======================================================================================================================
-## Compiler options for main program
+## Header-only library target
 ##======================================================================================================================
-add_library(kumi_main INTERFACE)
+add_library(onodrim INTERFACE)
+add_library(onodrim::onodrim ALIAS onodrim)
 
-# Inherit the standard options
-target_link_libraries(kumi_main INTERFACE kumi_opts)
-
-# Include directories for your main program
-target_include_directories(kumi_main INTERFACE
-                            ${PROJECT_SOURCE_DIR}/include
+target_include_directories( onodrim INTERFACE
+                            $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
                           )
+target_link_libraries(onodrim INTERFACE kumi::kumi eve::eve)
 
-# Example: define the executable and link the interface
+##======================================================================================================================
+## Compiler options for Unit Tests
+##======================================================================================================================
+if(ONONDRIM_BUILD_TEST)
+  add_library(onodrim_test INTERFACE)
+  target_link_libraries(onodrim_test INTERFACE onodrim onodrim_opts tts::tts)
+  target_include_directories(onodrim_test INTERFACE ${PROJECT_SOURCE_DIR}/test)
+  target_compile_definitions(onodrim_test INTERFACE ONODRIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+endif()
+
+##======================================================================================================================
+## Sandbox executable
+##======================================================================================================================
 add_executable(main_exec main.cpp)
-target_link_libraries(main_exec PRIVATE kumi_main)
+target_link_libraries(main_exec PRIVATE onodrim onodrim_opts)

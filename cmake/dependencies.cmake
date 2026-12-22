@@ -7,7 +7,7 @@
 ##======================================================================================================================
 ## Download and setup CPM
 ##======================================================================================================================
-set(CPM_DOWNLOAD_VERSION 0.40.8)
+set(CPM_DOWNLOAD_VERSION 0.43.1)
 
 if(CPM_SOURCE_CACHE)
   set(CPM_DOWNLOAD_LOCATION "${CPM_SOURCE_CACHE}/cpm/CPM_${CPM_DOWNLOAD_VERSION}.cmake")
@@ -30,11 +30,33 @@ include(${CPM_DOWNLOAD_LOCATION})
 ##======================================================================================================================
 ## Retrieve dependencies (for now we just steal this)
 ##======================================================================================================================
-CPMAddPackage(NAME COPACABANA GITHUB_REPOSITORY jfalcou/copacabana GIT_TAG main)
+## The same commit as the reusable workflows in .github/workflows/ci.yml: update both together
+CPMAddPackage(NAME COPACABANA GITHUB_REPOSITORY jfalcou/copacabana GIT_TAG ea884c74603548f398b4fd6b5a9d86f4947085bc)
 
 CPMAddPackage(NAME KUMI   GITHUB_REPOSITORY jfalcou/kumi
               GIT_TAG main
+              SYSTEM YES
               OPTIONS "KUMI_BUILD_TEST OFF"
                       "KUMI_BUILD_DOCUMENTATION OFF"
                       "KUMI_QUIET ON"
               )
+
+CPMAddPackage(NAME EVE    GITHUB_REPOSITORY jfalcou/eve
+              GIT_TAG main
+              SYSTEM YES
+              OPTIONS "EVE_BUILD_TEST OFF"
+                      "EVE_BUILD_BENCHMARKS OFF"
+                      "EVE_BUILD_DOCUMENTATION OFF"
+                      "EVE_BUILD_RANDOM OFF"
+                      "EVE_QUIET ON"
+              )
+
+if(ONONDRIM_BUILD_TEST)
+  CPMAddPackage(NAME TTS  GITHUB_REPOSITORY jfalcou/tts
+                GIT_TAG main
+                SYSTEM YES
+                OPTIONS "TTS_BUILD_TEST OFF"
+                        "TTS_BUILD_DOCUMENTATION OFF"
+                        "TTS_QUIET ON"
+                )
+endif()

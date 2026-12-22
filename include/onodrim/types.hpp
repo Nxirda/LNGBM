@@ -1,8 +1,5 @@
 #pragma once
 
-namespace onodrim
-{
-
-}
+namespace onodrim {}
 
 #include <onodrim/include/dataset.hpp>
