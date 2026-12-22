@@ -30,6 +30,16 @@ jobs:
       image: ghcr.io/jfalcou/compilers:minimal-v1
 
   ##################################################################################################
+  ## Coverage report: informational, written to the job summary
+  ##################################################################################################
+  coverage-report:
+    name: Coverage
+    uses: jfalcou/copacabana/.github/workflows/coverage.yml@ea884c74603548f398b4fd6b5a9d86f4947085bc # main
+    with:
+      project: onodrim
+      image: ghcr.io/jfalcou/compilers:doc-v1
+
+  ##################################################################################################
   ## Unit tests: gcc 15, gcc 16 and clang 22, Debug and Release
   ##################################################################################################
   linux-tests:
