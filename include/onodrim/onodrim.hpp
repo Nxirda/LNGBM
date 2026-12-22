@@ -3,6 +3,7 @@
 
 #include <onodrim/detail/detail.hpp>
 #include <onodrim/io/csv.hpp>
+#include <onodrim/train/binning.hpp>
 #include <onodrim/types.hpp>
 #include <onodrim/utils/allocator.hpp>
 #include <onodrim/utils/any_criteria.hpp>
