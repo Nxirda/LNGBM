@@ -1,0 +1,40 @@
+## Every pull request, whatever its base, so that each pull request of a stack is checked on its own.
+## The reusable workflows come from copacabana, pinned to the commit cmake/dependencies.cmake fetches.
+name: Unit Tests
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: onodrim-unit-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ##################################################################################################
+  ## Fast gate: formatting, then ASan+UBSan, then the compiler matrix once both pass
+  ##################################################################################################
+  precommit:
+    name: Meta Checks
+    uses: jfalcou/copacabana/.github/workflows/precommit.yml@ea884c74603548f398b4fd6b5a9d86f4947085bc # main
+
+  sanitizer-tests:
+    name: Sanitizers
+    uses: jfalcou/copacabana/.github/workflows/sanitizers.yml@ea884c74603548f398b4fd6b5a9d86f4947085bc # main
+    with:
+      image: ghcr.io/jfalcou/compilers:minimal-v1
+
+  ##################################################################################################
+  ## Unit tests: gcc 15, gcc 16 and clang 22, Debug and Release
+  ##################################################################################################
+  linux-tests:
+    name: Linux
+    needs: [precommit, sanitizer-tests]
+    uses: jfalcou/copacabana/.github/workflows/matrix.yml@ea884c74603548f398b4fd6b5a9d86f4947085bc # main
+    with:
+      file: .github/matrices/linux.yml
