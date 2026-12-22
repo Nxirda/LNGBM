@@ -3,7 +3,12 @@
 
 #include <onodrim/detail/detail.hpp>
 #include <onodrim/io/csv.hpp>
+#include <onodrim/model/model.hpp>
+#include <onodrim/model/oblivious_tree.hpp>
+#include <onodrim/model/tree.hpp>
 #include <onodrim/train/binning.hpp>
+#include <onodrim/train/grow_input.hpp>
+#include <onodrim/train/growth.hpp>
 #include <onodrim/train/histogram.hpp>
 #include <onodrim/train/split.hpp>
 #include <onodrim/types.hpp>
