@@ -34,12 +34,13 @@ target_link_libraries(onodrim INTERFACE kumi::kumi eve::eve meatballs::meatballs
 if(ONONDRIM_BUILD_TEST)
   add_library(onodrim_test INTERFACE)
   target_link_libraries(onodrim_test INTERFACE onodrim onodrim_opts tts::tts)
-  target_include_directories(onodrim_test INTERFACE ${PROJECT_SOURCE_DIR}/test)
+  target_include_directories(onodrim_test INTERFACE ${PROJECT_SOURCE_DIR}/test ${PROJECT_SOURCE_DIR}/app)
   target_compile_definitions(onodrim_test INTERFACE ONODRIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 endif()
 
 ##======================================================================================================================
-## Sandbox executable
+## Command-line program: build/onodrim (app/cli.hpp holds it, app/main.cpp calls it)
 ##======================================================================================================================
-add_executable(main_exec main.cpp)
-target_link_libraries(main_exec PRIVATE onodrim onodrim_opts)
+add_executable(onodrim_cli app/main.cpp)
+set_target_properties(onodrim_cli PROPERTIES OUTPUT_NAME onodrim)
+target_link_libraries(onodrim_cli PRIVATE onodrim onodrim_opts)
