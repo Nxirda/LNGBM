@@ -279,6 +279,12 @@ Also done:
   inputs with the wrong number of columns (or renamed or reordered columns, given a dataset);
 - the `onodrim` command-line program (`app/`): `train`, `predict`, `cv`, `search`, `list`.
 
+- verification: property tests (loss never increasing, invariance to increasing feature transforms
+  and to row or column order, target scaling) and a CI comparison with LightGBM, XGBoost and
+  CatBoost on the same folds of d1. onodrim matches them: 3-fold MAPE 12.38 % against 12.40 % and
+  12.39 % for depth-6 boosting, 14.07 % against CatBoost's 14.13 % with oblivious trees, 14.81 %
+  against 14.97 % for bagging; training times are on par except bagging (7.2 s, XGBoost 3.4 s).
+
 Next (tracked as GitHub issues):
 - benchmarks and profiling, then the histogram build (several interleaved sub-histograms to break
   store-to-load dependencies) and threading over features and trees;

@@ -48,3 +48,33 @@ jobs:
     uses: jfalcou/copacabana/.github/workflows/matrix.yml@ea884c74603548f398b4fd6b5a9d86f4947085bc # main
     with:
       file: .github/matrices/linux.yml
+
+  ##################################################################################################
+  ## Accuracy and training time against LightGBM, XGBoost and CatBoost (test/reference/compare.py)
+  ## Like the copacabana checks: on the top pull request of a stack, or with the ci:full label
+  ##################################################################################################
+  reference:
+    name: Against LightGBM, XGBoost, CatBoost
+    needs: [precommit]
+    if: ${{ !github.event.pull_request.stack || github.event.pull_request.stack.position == github.event.pull_request.stack.size || contains(github.event.pull_request.labels.*.name, 'ci:full') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: ghcr.io/jfalcou/compilers:minimal-v1
+    steps:
+      - name: Fetch current branch
+        uses: actions/checkout@v7
+
+      - name: Build the onodrim program
+        run: |
+          cmake --preset gcc -DONONDRIM_BUILD_TEST=OFF
+          cmake --build --preset gcc --config Release --target onodrim_cli --parallel 2
+
+      - name: Install the reference libraries
+        run: |
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends python3-venv
+          python3 -m venv /tmp/reference
+          /tmp/reference/bin/pip install --quiet --only-binary ":all:" -r test/reference/requirements.txt
+
+      - name: Compare on data/d1.csv
+        run: /tmp/reference/bin/python -I test/reference/compare.py --onodrim build/gcc/Release/onodrim --data data/d1.csv

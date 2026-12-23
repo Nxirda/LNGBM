@@ -98,6 +98,36 @@ onodrim::write_model("model.bin", model);
 auto loaded = onodrim::read_model<decltype(model)>("model.bin");
 ```
 
+## Verification
+
+Besides the unit tests, two kinds of checks run in CI:
+
+- **Properties** (`test/unit/properties.cpp`), true of any correct gradient boosting whatever the
+  data: the training loss never increases from one tree to the next; increasing transforms of a
+  feature, and the order of rows or columns, change nothing; scaling the target scales the
+  predictions.
+- **References** (`test/reference/compare.py`): onodrim against LightGBM, XGBoost and CatBoost on
+  the same folds of `data/d1.csv`, with matched settings, on one thread. CI fails when onodrim's
+  error gets 5 % worse than the best reference, or its training time 4 times the fastest.
+
+The 3-fold means on `data/d1.csv` (200 trees, 256 bins, lambda 1 for boosting):
+
+| Case | Model | MAPE (%) | RMSE | Training (s) |
+|---|---|---:|---:|---:|
+| Boosting, depth 6, 20 rows per leaf | onodrim | 12.38 | 0.0748 | 0.20 |
+| | LightGBM | 12.40 | 0.0763 | 0.21 |
+| | XGBoost | 12.39 | 0.0752 | 0.25 |
+| Boosting, oblivious trees, depth 6 | onodrim | 14.07 | 0.0757 | 0.20 |
+| | CatBoost | 14.13 | 0.0783 | 0.35 |
+| Bagging, depth 12 | onodrim | 14.81 | 0.0936 | 7.24 |
+| | LightGBM (rf) | 14.97 | 0.0957 | 6.84 |
+| | XGBoost (rf) | 14.97 | 0.0960 | 3.38 |
+
+To run the comparison locally:
+
+    python3 -m venv venv && venv/bin/pip install -r test/reference/requirements.txt
+    venv/bin/python test/reference/compare.py --onodrim build/gcc/Release/onodrim --data data/d1.csv
+
 ## Layout
 
 - `include/onodrim/`: the library: `types/` (matrix, dataset; `view(m)` gives the
@@ -106,6 +136,6 @@ auto loaded = onodrim::read_model<decltype(model)>("model.bin");
   histograms, splits, growth, losses, ensembling, cross-validation), `model/` (trees, ensembles,
   prediction).
 - `app/`: the command-line program.
-- `test/unit/`: one test program per file.
+- `test/unit/`: one test program per file; `test/reference/`: the comparison with other libraries.
 - `docs/design/training.md`: the training design and its status.
 - `old-stuff/`: V1, for reference.
