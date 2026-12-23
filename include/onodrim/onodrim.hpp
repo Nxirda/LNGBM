@@ -4,6 +4,8 @@
 #include <onodrim/detail/detail.hpp>
 #include <onodrim/io/csv.hpp>
 #include <onodrim/train/binning.hpp>
+#include <onodrim/train/histogram.hpp>
+#include <onodrim/train/split.hpp>
 #include <onodrim/types.hpp>
 #include <onodrim/utils/allocator.hpp>
 #include <onodrim/utils/any_criteria.hpp>
