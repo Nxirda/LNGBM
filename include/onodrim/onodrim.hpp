@@ -3,6 +3,7 @@
 
 #include <onodrim/detail/detail.hpp>
 #include <onodrim/io/csv.hpp>
+#include <onodrim/io/model.hpp>
 #include <onodrim/model/ensemble.hpp>
 #include <onodrim/model/model.hpp>
 #include <onodrim/model/oblivious_tree.hpp>
