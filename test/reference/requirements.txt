@@ -1,0 +1,5 @@
+# The reference libraries of compare.py, pinned so that a CI result only moves with onodrim
+catboost==1.2.10
+lightgbm==4.7.0
+numpy==2.5.5
+xgboost==3.5.0
