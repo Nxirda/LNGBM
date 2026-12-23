@@ -240,3 +240,50 @@ whose single virtual call covers a whole batch. **Implemented:** `concepts::crit
 statically-composed `booster<loss, growth, binning>` for the CLI, so the hot path stays static.
 
 ---
+
+## 8. Implementation status
+
+Done:
+1. Pre-binning: `bin_mapper` + `matrix<bin_t>` (`train/binning.hpp`).
+2. Histograms (`train/histogram.hpp`):
+   - layout `[stat][feature][bin]`, with each bin run aligned and padded to the SIMD width;
+   - sparse build over ordered gradients (§4.2);
+   - sibling = parent − child in one EVE pass (§4.3).
+3. Prefix-scan split search with EVE (`train/split.hpp`, §6.1). It is checked against a brute-force search.
+4. Trees:
+   - flat structure-of-arrays `tree` (§6.2) and `oblivious_tree` (§6.3);
+   - `level_wise` and `oblivious` growth;
+   - in-place row partitioning, the index-array variant of §5.
+5. Squared loss; `bagging` and `boosting` policies; the `ensemble` model.
+
+Measured on d1.csv (Release, one core, seeded 80/20 split, MAPE on held-out rows):
+
+| Model | MAPE | Train time |
+|---|---|---|
+| predict the mean | 113.9 % | — |
+| bagging, level-wise depth 12, 50 trees | 14.8 % | 2.3 s |
+| boosting, oblivious depth 6, 500 trees, rate 0.1 | 11.5 % | 0.57 s |
+| boosting, level-wise depth 6, 200 trees, rate 0.1 | 11.4 % | 0.24 s |
+| boosting, level-wise depth 6, 500 trees, rate 0.1 | 10.7 % | 0.54 s |
+
+The target carries ~10 % measurement noise, so boosting is close to the noise floor.
+
+Also done:
+- k-fold cross-validation and hyper-parameter search (`train/cross_validation.hpp`);
+- saving and loading models (`io/model.hpp`): a versioned little-endian binary format, standard
+  library only. A header (magic, version, model kind, value size), the trees' arrays as stored in
+  memory, and an FNV-1a hash. Loading checks the header, then the hash, then the tree structure, so
+  a wrong type, a truncated file or any changed byte is reported. A 200-tree depth-6 model of d1 is
+  ~590 kB, written and read in ~1.5 ms;
+- input checks: an ensemble keeps its training feature count and names, and `predict` rejects
+  inputs with the wrong number of columns (or renamed or reordered columns, given a dataset);
+- the `onodrim` command-line program (`app/`): `train`, `predict`, `cv`, `search`, `list`.
+
+Next (tracked as GitHub issues):
+- benchmarks and profiling, then the histogram build (several interleaved sub-histograms to break
+  store-to-load dependencies) and threading over features and trees;
+- leaf-wise growth, more losses, early stopping, column sampling;
+- the dense GEMM histogram (§4.1) as a test oracle;
+- comparison against V1's own numbers.
+
+Later: GOSS / EFB (LightGBM).
