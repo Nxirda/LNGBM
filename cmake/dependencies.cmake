@@ -51,6 +51,17 @@ CPMAddPackage(NAME EVE    GITHUB_REPOSITORY jfalcou/eve
                       "EVE_QUIET ON"
               )
 
+## BLAS levels 1-3 over views, on EVE. After EVE and copacabana, so it reuses them instead of fetching its own pins.
+## OpenMP stays off until onodrim threads its own work (#57).
+CPMAddPackage(NAME MEATBALLS GITHUB_REPOSITORY jfalcou/meatballs
+              GIT_TAG 511d72f6ba27416ab134e26f9969cf448ef986ac
+              SYSTEM YES
+              OPTIONS "MEATBALLS_BUILD_TEST OFF"
+                      "MEATBALLS_BUILD_DOCUMENTATION OFF"
+                      "MEATBALLS_USE_OPENMP OFF"
+                      "MEATBALLS_QUIET ON"
+              )
+
 if(ONONDRIM_BUILD_TEST)
   CPMAddPackage(NAME TTS  GITHUB_REPOSITORY jfalcou/tts
                 GIT_TAG main

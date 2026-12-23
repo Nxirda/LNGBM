@@ -1,5 +1,4 @@
 #pragma once
 
-namespace onodrim {}
-
-#include <onodrim/include/dataset.hpp>
+#include <onodrim/types/dataset.hpp>
+#include <onodrim/types/matrix.hpp>

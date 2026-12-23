@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.22)
+cmake_minimum_required(VERSION 3.24)
 project(onodrim LANGUAGES CXX)
 
 # Unoptimized EVE code is ~300x slower: build Release unless asked otherwise

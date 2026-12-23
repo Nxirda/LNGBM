@@ -26,7 +26,7 @@ add_library(onodrim::onodrim ALIAS onodrim)
 target_include_directories( onodrim INTERFACE
                             $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
                           )
-target_link_libraries(onodrim INTERFACE kumi::kumi eve::eve)
+target_link_libraries(onodrim INTERFACE kumi::kumi eve::eve meatballs::meatballs)
 
 ##======================================================================================================================
 ## Compiler options for Unit Tests
